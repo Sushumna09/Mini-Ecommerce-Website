@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Shop — Demo (no server)</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo">Mini Shop</a>
+      <nav>
+        <button type="button" class="btn btn-ghost active" data-filter="all">All</button>
+        <button type="button" class="btn btn-ghost" data-filter="Electronics">Electronics</button>
+        <button type="button" class="btn btn-ghost" data-filter="Clothing">Clothing</button>
+        <button type="button" class="btn btn-ghost" data-filter="Accessories">Accessories</button>
+        <button type="button" class="btn btn-ghost" data-filter="Footwear">Footwear</button>
+        <button type="button" class="btn btn-ghost" data-filter="Sports">Sports</button>
+      </nav>
+      <button type="button" class="btn btn-cart" id="open-cart"><span class="cart-icon">🛒</span><span class="cart-count" id="cart-count">0</span></button>
+    </div>
+  </header>
+  <main class="main">
+    <section class="hero">
+      <h1>Product catalog</h1>
+      <p>Arrays • Linked list cart • SQL orders (demo: mock data, no server)</p>
+    </section>
+    <section class="products">
+      <div class="products-grid" id="products-grid"></div>
+    </section>
+  </main>
+  <aside class="cart-drawer" id="cart-drawer" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Your cart</h2>
+      <button type="button" class="btn btn-icon" id="close-cart">×</button>
+    </div>
+    <div class="cart-body">
+      <div class="cart-empty" id="cart-empty">Cart is empty.</div>
+      <ul class="cart-list" id="cart-list"></ul>
+      <div class="cart-footer" id="cart-footer" hidden>
+        <div class="cart-total"><span>Total</span><span id="cart-total">₹0</span></div>
+        <button type="button" class="btn btn-primary btn-block" disabled>Checkout (run server for real)</button>
+      </div>
+    </div>
+  </aside>
+  <div class="cart-overlay" id="cart-overlay"></div>
+  <script>
+    const MOCK_PRODUCTS = [
+      { id: 1, name: 'Wireless Earbuds Pro', price: 4150, category: 'Electronics', image: '🎧' },
+      { id: 2, name: 'Organic Cotton T-Shirt', price: 2075, category: 'Clothing', image: '👕' },
+      { id: 3, name: 'Stainless Steel Water Bottle', price: 1660, category: 'Accessories', image: '🥤' },
+      { id: 4, name: 'LED Desk Lamp', price: 2905, category: 'Electronics', image: '💡' },
+      { id: 5, name: 'Running Shoes', price: 7470, category: 'Footwear', image: '👟' },
+      { id: 6, name: 'Backpack Explorer', price: 4980, category: 'Accessories', image: '🎒' },
+      { id: 7, name: 'Bluetooth Speaker', price: 3735, category: 'Electronics', image: '🔊' },
+      { id: 8, name: 'Yoga Mat Premium', price: 2490, category: 'Sports', image: '🧘' },
+    ];
+    let cart = [];
+    function renderProducts(list) {
+      document.getElementById('products-grid').innerHTML = list.map(p => `
+        <article class="product-card">
+          <div class="product-emoji">${p.image}</div>
+          <h3>${p.name}</h3>
+          <div class="product-category">${p.category}</div>
+          <div class="product-price">₹${Number(p.price).toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
+          <button type="button" class="btn btn-primary add-to-cart" data-id="${p.id}">Add to cart</button>
+        </article>
+      `).join('');
+      document.querySelectorAll('.add-to-cart').forEach(btn => {
+        btn.onclick = () => add(Number(btn.dataset.id));
+      });
+    }
+    function add(pid) {
+      const p = MOCK_PRODUCTS.find(x => x.id === pid);
+      if (!p) return;
+      let item = cart.find(x => x.productId === pid);
+      if (item) item.quantity++; else cart.push({ productId: p.id, quantity: 1, product: p, subtotal: p.price });
+      item = cart.find(x => x.productId === pid);
+      if (item) item.subtotal = item.product.price * item.quantity;
+      updateCartUI();
+    }
+    function updateCartUI() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.quantity, 0);
+      document.getElementById('cart-empty').hidden = cart.length > 0;
+      document.getElementById('cart-footer').hidden = cart.length === 0;
+      const total = cart.reduce((s, i) => s + i.subtotal, 0);
+      document.getElementById('cart-total').textContent = '₹' + total.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+      document.getElementById('cart-list').innerHTML = cart.map(it => `
+        <li class="cart-item">
+          <span class="cart-item-emoji">${it.product.image}</span>
+          <div class="cart-item-details">
+            <div class="cart-item-name">${it.product.name}</div>
+            <div class="cart-item-meta">
+              <span>Qty ${it.quantity}</span>
+              <span>₹${it.subtotal.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</span>
+            </div>
+          </div>
+        </li>
+      `).join('');
+    }
+    document.querySelectorAll('nav .btn-ghost').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('nav .btn-ghost').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.filter;
+        renderProducts(cat === 'all' ? MOCK_PRODUCTS : MOCK_PRODUCTS.filter(p => p.category === cat));
+      };
+    });
+    document.getElementById('open-cart').onclick = () => { document.getElementById('cart-drawer').classList.add('open'); document.getElementById('cart-overlay').classList.add('visible'); document.body.style.overflow = 'hidden'; };
+    document.getElementById('close-cart').onclick = () => { document.getElementById('cart-drawer').classList.remove('open'); document.getElementById('cart-overlay').classList.remove('visible'); document.body.style.overflow = ''; };
+    document.getElementById('cart-overlay').onclick = document.getElementById('close-cart').onclick;
+    renderProducts(MOCK_PRODUCTS);
+  </script>
+</body>
+</html>

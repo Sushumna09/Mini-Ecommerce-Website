@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# SQLite database (created at runtime)
+*.sqlite
+*.sqlite3
+mini-ecommerce/database.sqlite
+
+# Build / compiled
+*.exe
+*.o
+*.obj
+*.out
+library_app
+library_app.exe
+build/
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE / Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env (if you add later)
+.env
+.env.local
